@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.XR;
-[RequireComponent(typeof(Rigidbody), typeof(BoxCollider))]
+[DefaultExecutionOrder(-50)] // mueve el carro antes de que PlayerController coloque la cámara
+[RequireComponent(typeof(BoxCollider))]
 public class VehiclePawn : Pawn, ISimulable, IInteractable
 {
 
@@ -228,7 +229,9 @@ public class VehiclePawn : Pawn, ISimulable, IInteractable
     public Vector3 Right => Vector3.Cross(groundNormal, Forward);
     public float Speed => Vector3.Dot(v, Forward);
     public int CurrentView { get; private set; }
-    private Rigidbody rb;
+    // Dibujo suave sin Rigidbody: pose de los dos últimos pasos de simulación.
+    private Vector3 previousPosition, currentPosition;
+    private Quaternion previousRotation, currentRotation;
     private BoxCollider box;
     private Vector3 x0;
     private float heading0;
@@ -269,9 +272,8 @@ public class VehiclePawn : Pawn, ISimulable, IInteractable
 
     void Awake()
     {
-        rb = GetComponent<Rigidbody>();
-        rb.isKinematic = true;
-        rb.interpolation = RigidbodyInterpolation.Interpolate;
+        previousPosition = currentPosition = transform.position;
+        previousRotation = currentRotation = transform.rotation;
         box = GetComponent<BoxCollider>();
         x0 = transform.position;
         heading0 = transform.eulerAngles.y;
@@ -353,6 +355,7 @@ public class VehiclePawn : Pawn, ISimulable, IInteractable
 
     void Update()
     {
+        InterpolatePose();
         // Volante visual: un timón real da ~1.5 vueltas hacia cada lado; aquí basta con 135°.
         UpdateSteeringWheel(Time.deltaTime);
         UpdateCabinView(Time.deltaTime);
@@ -380,8 +383,37 @@ public class VehiclePawn : Pawn, ISimulable, IInteractable
         // 5. Cabeceo y balanceo del chasis, rebote de la cabina, y mover el objeto de Unity.
         IntegrateAttitude(h);
         CabinInput(h);
-        rb.MovePosition(x);
-        rb.MoveRotation(bodyRotation);
+        // 6. Frutas y pose nueva para dibujar.
+        CollectFruits();
+        previousPosition = currentPosition;
+        previousRotation = currentRotation;
+        currentPosition = x;
+        currentRotation = bodyRotation;
+    }
+
+    /// <summary>
+    /// Mueve el objeto de Unity entre la pose anterior y la actual según el tiempo transcurrido desde el último
+    /// paso fijo, para que se vea suave aunque la pantalla vaya más rápido que la simulación.
+    /// </summary>
+    void InterpolatePose()
+    {
+        bool paused = global::Simulate.Instance != null && global::Simulate.Instance.paused;
+        float alpha = paused ? 1f : Mathf.Clamp01((Time.time - Time.fixedTime) / Time.fixedDeltaTime);
+        transform.SetPositionAndRotation(Vector3.Lerp(previousPosition, currentPosition, alpha),
+                                         Quaternion.Slerp(previousRotation, currentRotation, alpha));
+    }
+
+    /// <summary>Sin Rigidbody no hay OnTriggerEnter: el carro pregunta qué frutas se solapan con su caja.</summary>
+    void CollectFruits()
+    {
+        Vector3 s = transform.lossyScale;
+        Vector3 center = x + bodyRotation * Vector3.Scale(box.center, s);
+        Vector3 halfExtents = Vector3.Scale(box.size * 0.5f, s);
+        foreach (Collider other in Physics.OverlapBox(center, halfExtents, bodyRotation, ~0, QueryTriggerInteraction.Collide))
+        {
+            Fruit fruit = other.GetComponentInParent<Fruit>();
+            if (fruit != null) fruit.Collect();
+        }
     }
 
     /// <summary>
@@ -894,7 +926,8 @@ public class VehiclePawn : Pawn, ISimulable, IInteractable
         bounceY = bounceVel = cabinOffset = 0f;
         wheelAngle = 0f;
         RestoreViews();
-        rb.position = x;
+        previousPosition = currentPosition = x;
+        previousRotation = currentRotation = bodyRotation;
         transform.SetPositionAndRotation(x, bodyRotation);
     }
 

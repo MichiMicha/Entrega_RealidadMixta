@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // Pon este script en cada fruta. Necesita un Collider con "Is Trigger" activado.
-// Se "atrapa" cuando la toca el vehículo (VehiclePawn) del profe.
+// El vehículo (VehiclePawn) la detecta y llama a Collect().
 public class Fruit : MonoBehaviour
 {
     [SerializeField] private float rotateSpeed = 90f;
@@ -22,10 +22,10 @@ public class Fruit : MonoBehaviour
         transform.position = startPos + Vector3.up * (Mathf.Sin(Time.time * bobSpeed) * bobHeight);
     }
 
-    void OnTriggerEnter(Collider other)
+    /// <summary>La llama VehiclePawn cuando su caja toca la fruta.</summary>
+    public void Collect()
     {
         if (collected) return;
-        if (other.GetComponentInParent<VehiclePawn>() == null) return;
 
         collected = true;
         if (LevelManager.Instance != null) LevelManager.Instance.FruitCollected();
