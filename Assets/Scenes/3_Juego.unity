@@ -17419,14 +17419,14 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 997793370}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -18.76397, y: -0.221, z: 16.711}
+  m_LocalRotation: {x: 0, y: -0.7701794, z: 0, w: 0.6378274}
+  m_LocalPosition: {x: -19.026, y: -0.221, z: 16.678}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2133096293}
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -100.74, z: 0}
 --- !u!1001 &1002663825
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -39158,13 +39158,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2133096292}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.7071068, y: 0, z: 0, w: 0.7071068}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -0.227, y: -0, z: -0.527}
   m_LocalScale: {x: 100, y: 100, z: 100}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 997793371}
-  m_LocalEulerAnglesHint: {x: -90, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &2133096294
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -39179,6 +39179,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CarSpawner
   catalog: {fileID: 11400000, guid: 68ce14f4aa00dcb4daa0d2531f737cc6, type: 2}
   spawnPoint: {fileID: 2133096293}
+  player: {fileID: 0}
+  possessOnSpawn: 1
 --- !u!1001 &2138272411
 PrefabInstance:
   m_ObjectHideFlags: 0
