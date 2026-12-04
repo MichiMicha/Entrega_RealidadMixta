@@ -15614,7 +15614,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b2590d2d2cf51ba4eba50625924d9d56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LevelManager
-  nextScene: 3_Juego
+  nextScene: 1b_SeleccionCarro
   delayBeforeNextScene: 2
   counterText: {fileID: 138926452}
   messageText: {fileID: 0}

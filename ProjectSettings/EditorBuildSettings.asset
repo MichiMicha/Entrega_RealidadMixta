@@ -12,6 +12,9 @@ EditorBuildSettings:
     path: Assets/Scenes/2_Tutorial.unity
     guid: 99c9720ab356a0642a771bea13969a05
   - enabled: 1
+    path: Assets/Scenes/1b_SeleccionCarro.unity
+    guid: 7442c747c3c83fe46b95bd78940d0e6d
+  - enabled: 1
     path: Assets/Scenes/3_Juego.unity
     guid: 9ec85b0d2b2faa542a3fec85f6fb2e27
   - enabled: 1
