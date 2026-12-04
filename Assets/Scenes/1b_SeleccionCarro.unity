@@ -7526,7 +7526,7 @@ MonoBehaviour:
   carNameText: {fileID: 581133504}
   counterText: {fileID: 513656500}
   hintText: {fileID: 446758646}
-  nextScene: 2_Tutorial
+  nextScene: 3_Juego
   backScene: 1_Inicio
   spinSpeed: 30
 --- !u!4 &475771427
