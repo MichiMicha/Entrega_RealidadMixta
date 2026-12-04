@@ -1,51 +1,130 @@
+
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
-/// <summary>
-/// HUD del vehículo. Es un Canvas en World Space pegado a la cámara del vehículo, así
-/// cambia de vista junto con ella y también se ve en Cardboard / VR
-/// (un Canvas "Screen Space - Overlay" no se dibuja en los lentes).
-/// </summary>
 public class VehicleHUD : MonoBehaviour
 {
+    [Header("Vehiculo")]
     public VehiclePawn vehicle;
 
+    [Header("Velocimetro")]
     public TMP_Text speedText;
+    public TMP_Text unitText;
+    public RectTransform needle;
+
+    [Tooltip("Velocidad maxima mostrada en el velocimetro")]
+    public float maxSpeedKmh = 240f;
+
+    [Tooltip("Angulo inicial de la aguja")]
+    public float minNeedleAngle = 135f;
+
+    [Tooltip("Angulo final de la aguja")]
+    public float maxNeedleAngle = -135f;
+
+    [Header("Informacion secundaria")]
     public TMP_Text headingText;
     public TMP_Text inputText;
     public TMP_Text viewText;
 
-    [Tooltip("Relleno de las barras. Se llenan desde el centro: -1 hacia un lado, +1 hacia el otro.")]
+    [Header("Indicadores opcionales")]
     public RectTransform throttleFill;
     public RectTransform steerFill;
 
-    static readonly string[] directions = { "N", "NE", "E", "SE", "S", "SO", "O", "NO" };
-
+    static readonly string[] directions =
+    {
+        "N", "NE", "E", "SE", "S", "SO", "O", "NO"
+    };
 
     void LateUpdate()
     {
-        speedText.text = $"{Mathf.Abs(vehicle.Speed) * 3.6f:0}";
+        if (vehicle == null)
+            return;
 
-        float angle = Mathf.Repeat(vehicle.heading, 360f);
-        headingText.text = $"{directions[Mathf.RoundToInt(angle / 45f) % 8]}  {angle:000}°";
+        // VELOCIDAD
+        float speedKmh = Mathf.Abs(vehicle.Speed) * 3.6f;
 
-        SetBar(throttleFill, vehicle.throttle - vehicle.brake, true); // arriba acelera, abajo frena
+        if (speedText != null)
+            speedText.text = Mathf.RoundToInt(speedKmh).ToString("00");
+
+        if (unitText != null)
+            unitText.text = "km/h";
+
+        // AGUJA DEL VELOCIMETRO
+        float normalizedSpeed = Mathf.Clamp01(
+            speedKmh / Mathf.Max(1f, maxSpeedKmh)
+        );
+
+        if (needle != null)
+        {
+            float angle = Mathf.Lerp(
+                minNeedleAngle,
+                maxNeedleAngle,
+                normalizedSpeed
+            );
+
+            needle.localRotation = Quaternion.Euler(0f, 0f, angle);
+        }
+
+        // RUMBO
+        float angleHeading = Mathf.Repeat(vehicle.heading, 360f);
+
+        if (headingText != null)
+        {
+            headingText.text =
+                $"{directions[Mathf.RoundToInt(angleHeading / 45f) % 8]} " +
+                $"{angleHeading:000}°";
+        }
+
+        // ACELERADOR Y TIMON
+        SetBar(throttleFill, vehicle.throttle - vehicle.brake, true);
         SetBar(steerFill, vehicle.steer, false);
 
-        // Muestra lo que el jugador está usando ahora: teclado, mando (con su marca) o Arduino.
-        ArduinoSerial arduino = ArduinoSerial.Instance;
-        if (InputScheme.Current == ControlScheme.Arduino) inputText.text = arduino != null && arduino.IsConnected ? $"ARDUINO  {arduino.ConnectedPort}" : "ARDUINO";
-        else inputText.text = ControlText.DeviceName().ToUpperInvariant();
+        // DISPOSITIVO DE CONTROL
+        if (inputText != null)
+        {
+            ArduinoSerial arduino = ArduinoSerial.Instance;
 
-        if (vehicle.views.Length > 0) viewText.text = vehicle.views[vehicle.CurrentView].name;
+            if (InputScheme.Current == ControlScheme.Arduino)
+            {
+                inputText.text =
+                    arduino != null && arduino.IsConnected
+                    ? $"ARDUINO {arduino.ConnectedPort}"
+                    : "ARDUINO";
+            }
+            else
+            {
+                inputText.text = ControlText.DeviceName().ToUpperInvariant();
+            }
+        }
+
+        // CAMARA ACTUAL
+        if (viewText != null &&
+            vehicle.views != null &&
+            vehicle.views.Length > 0 &&
+            vehicle.CurrentView >= 0 &&
+            vehicle.CurrentView < vehicle.views.Length)
+        {
+            viewText.text = vehicle.views[vehicle.CurrentView].name;
+        }
     }
 
-    /// <summary>Estira el relleno entre el centro (0.5) y 0.5 + value/2.</summary>
     void SetBar(RectTransform fill, float value, bool vertical)
     {
+        if (fill == null)
+            return;
+
+        value = Mathf.Clamp(value, -1f, 1f);
+
         float from = Mathf.Min(0.5f, 0.5f + value / 2f);
         float to = Mathf.Max(0.5f, 0.5f + value / 2f);
-        fill.anchorMin = vertical ? new Vector2(0f, from) : new Vector2(from, 0f);
-        fill.anchorMax = vertical ? new Vector2(1f, to) : new Vector2(to, 1f);
+
+        fill.anchorMin = vertical
+            ? new Vector2(0f, from)
+            : new Vector2(from, 0f);
+
+        fill.anchorMax = vertical
+            ? new Vector2(1f, to)
+            : new Vector2(to, 1f);
     }
 }
