@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -35,6 +36,14 @@ public class CarSelectionMenu : MonoBehaviour
         BuildPreviews();
 
         if (previews.Length > 0) Show(Mathf.Clamp(CarSelection.Index, 0, previews.Length - 1));
+
+        //prueba diagnostico estado
+        BaseInputModule module = EventSystem.current != null ? EventSystem.current.GetComponent<BaseInputModule>() : null;
+        Debug.Log($"[CarSelectionMenu] carros cargados: {previews.Length} | " +
+          $"EventSystem: {(EventSystem.current != null ? "sí" : "NO HAY")} | " +
+          $"módulo: {(module != null ? module.GetType().Name : "ninguno")}");
+        if (previews.Length == 0) Debug.LogError("[CarSelectionMenu] El catálogo está vacío o sin asignar: por eso no responde nada.");
+
     }
 
     void Update()
@@ -63,10 +72,10 @@ public class CarSelectionMenu : MonoBehaviour
         Keyboard kb = Keyboard.current;
         if (kb != null)
         {
-            left |= kb.leftArrowKey.wasPressedThisFrame;
-            right |= kb.rightArrowKey.wasPressedThisFrame;
-            confirm |= kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame;
-            back |= kb.escapeKey.wasPressedThisFrame;
+             left |= kb.leftArrowKey.wasPressedThisFrame || kb.aKey.wasPressedThisFrame;
+              right |= kb.rightArrowKey.wasPressedThisFrame || kb.dKey.wasPressedThisFrame;
+             confirm |= kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame;
+             back |= kb.escapeKey.wasPressedThisFrame;
         }
 
         Gamepad pad = Gamepad.current;
@@ -157,8 +166,12 @@ public class CarSelectionMenu : MonoBehaviour
         holder.SetActive(false);
         GameObject car = Instantiate(prefab, holder.transform);
 
-        // Primero los scripts (dependen de los otros componentes), luego lo físico y lo demás.
-        RemoveAll<MonoBehaviour>(car);
+        // Primero los scripts que NO son UI (InputHint depende del texto, así que ese texto va después)...
+        foreach (MonoBehaviour m in car.GetComponentsInChildren<MonoBehaviour>(true))
+          if (!(m is Graphic)) DestroyImmediate(m);
+
+        // ...y luego los textos e imágenes de UI (TextMeshProUGUI hereda de Graphic).
+        RemoveAll<Graphic>(car);
         RemoveAll<Rigidbody>(car);
         RemoveAll<WheelCollider>(car);
         RemoveAll<Collider>(car);

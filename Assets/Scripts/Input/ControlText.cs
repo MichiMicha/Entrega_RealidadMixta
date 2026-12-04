@@ -64,8 +64,8 @@ public static class ControlText
             case GameAction.Steer: return "A / D";
             case GameAction.ChangeView: return "V";
             case GameAction.Pause: return "Esc";
-            case GameAction.PrevCar: return "flecha izquierda";
-            case GameAction.NextCar: return "flecha derecha";
+            case GameAction.PrevCar: return "A / flecha izquierda";
+            case GameAction.NextCar: return "D / flecha derecha";
             case GameAction.Confirm: return "Enter";
         }
         return "?";
