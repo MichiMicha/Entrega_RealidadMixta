@@ -122,7 +122,6 @@ GameObject:
   - component: {fileID: 3636415727585894871}
   - component: {fileID: 5170667011913453430}
   - component: {fileID: 4308975944641995792}
-  - component: {fileID: 7362792155142439672}
   m_Layer: 0
   m_Name: 'Car-3 '
   m_TagString: Untagged
@@ -233,6 +232,9 @@ MonoBehaviour:
   collisionRestitution: 0.25
   collisionFriction: 0.2
   classicDriving: 1
+  pedalDeadZone: 0.03
+  brakeOverridesThrottle: 1
+  reverseWithBrake: 1
   engineAcceleration: 5.5
   throttleRise: 1.5
   throttleFall: 2
@@ -283,24 +285,6 @@ MonoBehaviour:
   rollAngle: 0
   cabinOffset: 0
   driftAmount: 0
---- !u!114 &7362792155142439672
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 576740219115026252}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5ce7d6b51051f53468583c09e9a6c573, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CarInfo
-  carName: Minivan
-  description: "Grande y pesada. Lenta para arrancar y girar, pero muy f\xE1cil y
-    segura de manejar."
-  speedStars: 1
-  accelerationStars: 2
-  controlStars: 4
 --- !u!1 &744884406518796843
 GameObject:
   m_ObjectHideFlags: 0

@@ -2161,7 +2161,6 @@ GameObject:
   - component: {fileID: 2578065221843140851}
   - component: {fileID: 2285888954830650079}
   - component: {fileID: 7241630152792572819}
-  - component: {fileID: 4306096219720078894}
   m_Layer: 0
   m_Name: Car-4
   m_TagString: Untagged
@@ -2272,6 +2271,9 @@ MonoBehaviour:
   collisionRestitution: 0.25
   collisionFriction: 0.2
   classicDriving: 1
+  pedalDeadZone: 0.03
+  brakeOverridesThrottle: 1
+  reverseWithBrake: 1
   engineAcceleration: 8
   throttleRise: 2.5
   throttleFall: 3
@@ -2322,23 +2324,6 @@ MonoBehaviour:
   rollAngle: 0
   cabinOffset: 0
   driftAmount: 0
---- !u!114 &4306096219720078894
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7228301893955074831}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5ce7d6b51051f53468583c09e9a6c573, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CarInfo
-  carName: "Com\xFAn"
-  description: "El equilibrado. Ni muy r\xE1pido ni muy lento, f\xE1cil de llevar."
-  speedStars: 3
-  accelerationStars: 3
-  controlStars: 3
 --- !u!1 &7382486338033234547
 GameObject:
   m_ObjectHideFlags: 0

@@ -3054,7 +3054,6 @@ GameObject:
   - component: {fileID: 7465090188833180385}
   - component: {fileID: 3581500143207399282}
   - component: {fileID: 5052004397661277643}
-  - component: {fileID: 3976965815968117869}
   m_Layer: 0
   m_Name: 'Car-1 '
   m_TagString: Untagged
@@ -3166,6 +3165,9 @@ MonoBehaviour:
   collisionRestitution: 0.25
   collisionFriction: 0.2
   classicDriving: 1
+  pedalDeadZone: 0.03
+  brakeOverridesThrottle: 1
+  reverseWithBrake: 1
   engineAcceleration: 10
   throttleRise: 3
   throttleFall: 3
@@ -3216,20 +3218,3 @@ MonoBehaviour:
   rollAngle: 0
   cabinOffset: 0
   driftAmount: 0
---- !u!114 &3976965815968117869
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8305381934331953796}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5ce7d6b51051f53468583c09e9a6c573, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CarInfo
-  carName: Achatado
-  description: "Bajo y pegado al suelo. Bastante r\xE1pido y muy estable en las curvas."
-  speedStars: 4
-  accelerationStars: 4
-  controlStars: 5
